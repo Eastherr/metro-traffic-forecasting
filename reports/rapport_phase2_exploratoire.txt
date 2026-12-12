@@ -1,0 +1,184 @@
+============================================================
+1. DESCRIPTION : NIVEAU, JOURS MANQUANTS, FERIES, NEIGE
+============================================================
+Periode couverte : 2015-06-24 au 2018-09-30 
+Nombre de jours (calendrier) : 1195 
+Jours absents interpoles : 12 
+ [1] "2015-09-01" "2015-10-16" "2015-10-17" "2015-10-23" "2015-10-24"
+ [6] "2015-10-25" "2015-10-26" "2015-10-27" "2015-12-22" "2016-01-14"
+[11] "2016-01-30" "2016-03-03"
+
+Resume du trafic quotidien :
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+   6654   70099   84190   79379   88954   97332 
+
+--- Cycle annuel (moyennes par mois de l'annee) ---
+   mois_num traffic_corrige
+1         1        75283.03
+2         2        79823.97
+3         3        82686.69
+4         4        81849.77
+5         5        81461.57
+6         6        82693.12
+7         7        75700.61
+8         8        81189.85
+9         9        79805.22
+10       10        79759.75
+11       11        76998.70
+12       12        75687.03
+
+--- Effet descriptif : jours feries ---
+
+Non ferie     Ferie 
+     1160        35 
+      ferie traffic_corrige.Moyenne traffic_corrige.Mediane
+1 Non ferie                79820.01                84406.00
+2     Ferie                64746.43                58582.46
+  traffic_corrige.Ecart_type
+1                   12391.11
+2                   15857.79
+
+--- Effet descriptif : jours de neige ---
+
+Sans neige Avec neige 
+      1188          7 
+       neige traffic_corrige.Moyenne traffic_corrige.Mediane
+1 Sans neige                79388.34                84195.19
+2 Avec neige                77712.04                82941.21
+  traffic_corrige.Ecart_type
+1                   12763.82
+2                   11705.21
+
+--- Coefficients saisonniers hebdomadaires (decompose) ---
+[1]   7256.34   9039.71   9027.17 -11298.63 -20177.99    329.04   5824.37
+
+--- Top 5 frequences du periodogramme (Ch. 10) ---
+  frequence periode_jours   intensite
+1   0.14310           7.0 35388875969
+2   0.28536           3.5  8853129248
+3   0.14226           7.0  7230811172
+4   0.28619           3.5  3720817131
+5   0.14393           6.9  2700803369
+
+============================================================
+2. REGRESSION SUR LES JOURS DE LA SEMAINE (EFFET HEBDO)
+============================================================
+
+Call:
+lm(formula = traffic_corrige ~ jour_semaine, data = serie_p2)
+
+Residuals:
+   Min     1Q Median     3Q    Max 
+-61445  -1608   1474   3864  14310 
+
+Coefficients:
+                     Estimate Std. Error t value Pr(>|t|)    
+(Intercept)           79700.9      545.4  146.13  < 2e-16 ***
+jour_semainemardi      5499.5      771.3    7.13 1.74e-12 ***
+jour_semainemercredi   6939.8      770.2    9.01  < 2e-16 ***
+jour_semainejeudi      8728.1      770.2   11.33  < 2e-16 ***
+jour_semainevendredi   8713.3      770.2   11.31  < 2e-16 ***
+jour_semainesamedi   -11601.7      770.2  -15.06  < 2e-16 ***
+jour_semainedimanche -20500.0      770.2  -26.62  < 2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 7111 on 1188 degrees of freedom
+Multiple R-squared:  0.6907,	Adjusted R-squared:  0.6891 
+F-statistic: 442.1 on 6 and 1188 DF,  p-value: < 2.2e-16
+
+
+============================================================
+3. ACF DE LA SERIE BRUTE AUX RETARDS 7, 14, 21, 28
+============================================================
+  retard_jours acf_empirique
+1            7        0.7576
+2           14        0.7314
+3           21        0.7287
+4           28        0.7208
+Seuil +/- 1.96/sqrt(n) = +/- 0.0567 
+
+============================================================
+4. DECISION BOX-COX POUR LA VARIANCE (PREUVES A L'APPUI)
+============================================================
+
+Preuve 1 - Niveau, ecart-type et amplitude par annee :
+  annee traffic_corrige.niveau traffic_corrige.ecart_type
+1  2015               78992.19                   12657.84
+2  2016               77752.60                   12881.85
+3  2017               81017.40                   12114.00
+4  2018               79637.46                   13256.46
+  traffic_corrige.amplitude traffic_corrige.rapport_amp_niv
+1                  53741.29                       0.6803368
+2                  90397.00                       1.1626235
+3                  51977.00                       0.6415535
+4                  69467.00                       0.8722905
+
+Preuve 2 - Valeurs de lambda :
+  MASS::boxcox (x ~ 1)            : lambda = 3.85 | IC 95% = [ 3.5 ; 4.25 ]
+  MASS::boxcox (x ~ jour_semaine) : lambda = 3.45 | IC 95% = [ 3.15 ; 3.7 ]
+  BoxCox.lambda (method='loglik') : 2 
+  BoxCox.lambda (Guerrero)        : 2 
+
+============================================================
+5. EFFET DES JOURS FERIES CONTROLE PAR LE JOUR DE SEMAINE
+============================================================
+
+Call:
+lm(formula = traffic_corrige ~ ferie + jour_semaine, data = serie_p2)
+
+Residuals:
+   Min     1Q Median     3Q    Max 
+-61445  -2119   1063   3270  24281 
+
+Coefficients:
+                     Estimate Std. Error t value Pr(>|t|)    
+(Intercept)           82067.6      500.2 164.056  < 2e-16 ***
+ferieFerie           -20116.5     1109.8 -18.126  < 2e-16 ***
+jour_semainemardi      3251.1      694.1   4.684 3.14e-06 ***
+jour_semainemercredi   4808.4      692.0   6.949 6.07e-12 ***
+jour_semainejeudi      7185.0      687.2  10.455  < 2e-16 ***
+jour_semainevendredi   6934.9      688.9  10.066  < 2e-16 ***
+jour_semainesamedi   -13968.3      694.3 -20.118  < 2e-16 ***
+jour_semainedimanche -22866.7      694.3 -32.934  < 2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 6296 on 1187 degrees of freedom
+Multiple R-squared:  0.7577,	Adjusted R-squared:  0.7563 
+F-statistic: 530.3 on 7 and 1187 DF,  p-value: < 2.2e-16
+
+
+Interpretation :
+  Variation moyenne un jour ferie : -20117 vehicules/jour
+  Soit environ -24.5 % par rapport a un lundi non ferie.
+  (Rappel §3.2 p. 29 : des residus autocorreles rendent les ecarts-types trop optimistes.)
+
+Modele complementaire avec neige :
+
+Call:
+lm(formula = traffic_corrige ~ ferie + neige + jour_semaine, 
+    data = serie_p2)
+
+Residuals:
+   Min     1Q Median     3Q    Max 
+-61482  -2125   1080   3240  24285 
+
+Coefficients:
+                     Estimate Std. Error t value Pr(>|t|)    
+(Intercept)           82109.4      499.3 164.464  < 2e-16 ***
+ferieFerie           -20158.8     1107.2 -18.207  < 2e-16 ***
+neigeAvec neige       -6263.9     2383.1  -2.628  0.00869 ** 
+jour_semainemardi      3246.4      692.4   4.689 3.07e-06 ***
+jour_semainemercredi   4840.3      690.4   7.011 3.96e-12 ***
+jour_semainejeudi      7181.5      685.5  10.476  < 2e-16 ***
+jour_semainevendredi   6930.9      687.2  10.085  < 2e-16 ***
+jour_semainesamedi   -13973.5      692.6 -20.176  < 2e-16 ***
+jour_semainedimanche -22908.5      692.8 -33.068  < 2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 6281 on 1186 degrees of freedom
+Multiple R-squared:  0.7591,	Adjusted R-squared:  0.7575 
+F-statistic: 467.2 on 8 and 1186 DF,  p-value: < 2.2e-16
+

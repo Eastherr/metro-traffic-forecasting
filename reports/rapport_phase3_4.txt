@@ -1,0 +1,200 @@
+============================================================
+PHASE 3 : STATIONNARITE ET TESTS DE RACINE UNITAIRE
+============================================================
+
+--- 3.1 Comparaison des différenciations (Ch. 3 §3.5) ---
+Différence saisonnière (7 j)    : moyenne = 6.9 | variance = 77948507 | rho(1) = 0.446 
+Double différence (1 j + 7 j)   : moyenne = -0.98 | variance = 86471029 | rho(1) = -0.251 
+Nombre de diff. saisonnières suggéré (nsdiffs) : 1 
+Nombre de diff. ordinaires suggéré (ndiffs)    : 0 
+
+--- 3.2 Concordance des tests ADF et KPSS (Tableau §8.2.4) ---
+                          Serie Stat_ADF Seuil_ADF_5pct Rejet_ADF Stat_KPSS
+1   Série brute (avec tendance)   -4.232          -3.41      TRUE    0.2119
+2  Série brute (avec constante)   -4.198          -2.86      TRUE    0.4255
+3  Différence saisonnière (7 j)  -10.148          -2.86      TRUE    0.0064
+4 Double différence (1 j + 7 j)  -14.156          -1.95      TRUE    0.0028
+  Seuil_KPSS_5pct Rejet_KPSS                        Conclusion
+1           0.146       TRUE   Contradictoire (rejet des deux)
+2           0.463      FALSE Stationnaire (accord ADF et KPSS)
+3           0.463      FALSE Stationnaire (accord ADF et KPSS)
+4           0.463      FALSE Stationnaire (accord ADF et KPSS)
+
+--- 3.3 Tendance déterministe (TS) vs stochastique (DS) ---
+Pente linéaire estimée : 553.8 véhicules/an | p-valeur = 0.156 
+                    Serie Stat_ADF Seuil_ADF_5pct Rejet_ADF Stat_KPSS
+1 Résidus de la droite TS   -4.236          -1.95      TRUE    0.2119
+  Seuil_KPSS_5pct Rejet_KPSS                        Conclusion
+1           0.463      FALSE Stationnaire (accord ADF et KPSS)
+
+Interprétation TS / DS :
+ - La pente linéaire annuelle (554 véh./an) est non significative (p = 0,156) et négligeable devant le niveau moyen (~79 400).
+ - La non-stationnarité provient essentiellement du cycle hebdomadaire (période s = 7).
+ - Après différenciation saisonnière (D = 1), ADF rejette la racine unitaire (-10,15 < -2,86) et KPSS ne rejette pas la stationnarité (0,0064 < 0,463) : accord complet.
+ - Une différenciation ordinaire supplémentaire (d = 1) est inutile : elle augmente la variance et crée une autocorrélation négative au retard 1 (symptôme de surdifférenciation, Ch. 3 §3.5).
+
+============================================================
+PHASE 4 : IDENTIFICATION, ESTIMATION, VALIDATION ET COMPARAISON
+============================================================
+
+--- 4.1 ACF et PACF de la série différenciée (7 j) ---
+   Retard_jours    ACF   PACF
+1             1  0.446  0.446
+2             2  0.170 -0.036
+3             3  0.076  0.016
+4             4  0.035  0.000
+5             5 -0.021 -0.046
+6             6 -0.164 -0.171
+7             7 -0.453 -0.400
+8            14 -0.052 -0.241
+9            21  0.015 -0.207
+10           28  0.010 -0.148
+
+--- 4.2 Modèle sélectionné par auto.arima ---
+Series: x_ts 
+ARIMA(0,0,3)(0,1,1)[7] 
+
+Coefficients:
+         ma1    ma2     ma3     sma1
+      0.5030  0.221  0.1065  -0.9150
+s.e.  0.0296  0.030  0.0285   0.0289
+
+sigma^2 = 36969782:  log likelihood = -12041
+AIC=24092   AICc=24092.05   BIC=24117.4
+
+------------------------------------------------------------
+DIAGNOSTIC DES PARAMETRES : M1 : SARIMA(1,0,0)x(0,1,1)[7] 
+------------------------------------------------------------
+     Estimation Ecart_type  Stat_Z p_valeur Significatif_5pct
+ar1      0.5319     0.0255  20.828        0              TRUE
+sma1    -0.9667     0.0224 -43.104        0              TRUE
+Modules des racines AR : 1.8802 
+Modules des racines MA saisonnier : 1.0344 
+Causalité et inversibilité respectées (> 1) : TRUE 
+
+------------------------------------------------------------
+DIAGNOSTIC DES PARAMETRES : M2 : SARIMA(2,0,0)x(0,1,1)[7] 
+------------------------------------------------------------
+     Estimation Ecart_type  Stat_Z p_valeur Significatif_5pct
+ar1      0.5143     0.0293  17.561     0.00              TRUE
+ar2      0.0342     0.0291   1.175     0.24             FALSE
+sma1    -0.9689     0.0187 -51.778     0.00              TRUE
+Modules des racines AR : 1.7424 16.7845 
+Modules des racines MA saisonnier : 1.0321 
+Causalité et inversibilité respectées (> 1) : TRUE 
+
+------------------------------------------------------------
+DIAGNOSTIC DES PARAMETRES : M3 : SARIMA(1,0,1)x(0,1,1)[7] 
+------------------------------------------------------------
+     Estimation Ecart_type  Stat_Z p_valeur Significatif_5pct
+ar1      0.6051     0.0536  11.297    0.000              TRUE
+ma1     -0.1022     0.0705  -1.450    0.147             FALSE
+sma1    -0.9701     0.0171 -56.681    0.000              TRUE
+Modules des racines AR : 1.6525 
+Modules des racines MA : 9.7807 
+Modules des racines MA saisonnier : 1.0309 
+Causalité et inversibilité respectées (> 1) : TRUE 
+
+------------------------------------------------------------
+DIAGNOSTIC DES PARAMETRES : Auto : auto.arima 
+------------------------------------------------------------
+     Estimation Ecart_type  Stat_Z p_valeur Significatif_5pct
+ma1      0.5030     0.0296  16.996 0.00e+00              TRUE
+ma2      0.2210     0.0300   7.375 1.65e-13              TRUE
+ma3      0.1065     0.0285   3.735 1.87e-04              TRUE
+sma1    -0.9150     0.0289 -31.647 0.00e+00              TRUE
+Modules des racines MA : 2.1516 2.0292 2.1516 
+Modules des racines MA saisonnier : 1.0928 
+Causalité et inversibilité respectées (> 1) : TRUE 
+
+============================================================
+4.3 COMPARAISON DES MODELES (AIC, AICc, BIC, LJUNG-BOX)
+============================================================
+                        Modele Nb_param  LogVrais   RMSE      AIC     AICc
+1 M1 : SARIMA(1,0,0)(0,1,1)[7]        3 -12034.27 6001.9 24074.55 24074.57
+2 M2 : SARIMA(2,0,0)(0,1,1)[7]        4 -12033.58 5997.2 24075.17 24075.20
+3 M3 : SARIMA(1,0,1)(0,1,1)[7]        4 -12033.18 5994.6 24074.37 24074.40
+4            Auto : auto.arima        5 -12041.00 6052.2 24092.00 24092.05
+       BIC LjungBox_p14 LjungBox_p28 Racines_OK
+1 24089.79     3.43e-05     4.11e-07       TRUE
+2 24095.49     6.61e-05     1.62e-06       TRUE
+3 24094.69     1.43e-04     5.50e-06       TRUE
+4 24117.40     6.50e-07     9.84e-08       TRUE
+
+Modèle retenu (meilleur AICc parmi les modèles valides) : M3 : SARIMA(1,0,1)(0,1,1)[7] 
+
+--- 4.4 Validation des résidus du modèle retenu ---
+Shapiro-Wilk : W = 0.7536 | p-valeur = 6.85e-39 
+Jarque-Bera  : JB = 14577.52 | p-valeur = 0 
+Asymétrie = -2.977 | Aplatissement = 19.042 
+
+============================================================
+4.5 RESIDUS IMPORTANTS (|résidu standardisé| > 3)
+============================================================
+Nombre de jours avec |résidu std| > 3 : 28 
+           jour jour_semaine traffic_corrige res_std_modele     ferie  ferie_j7
+396  2016-07-23       samedi         6654.00      -8.700053 Non ferie Non ferie
+1026 2018-04-14       samedi        27454.00      -6.938689 Non ferie Non ferie
+884  2017-11-23        jeudi        49271.00      -6.834598     Ferie Non ferie
+1107 2018-07-04     mercredi        46016.00      -6.779146     Ferie Non ferie
+923  2018-01-01        lundi        41984.00      -5.556747     Ferie     Ferie
+916  2017-12-25        lundi        45355.00      -5.086181     Ferie Non ferie
+377  2016-07-04        lundi        46678.00      -5.007616     Ferie Non ferie
+440  2016-09-05        lundi        51637.00      -4.885104     Ferie Non ferie
+742  2017-07-04        mardi        51205.00      -4.810875     Ferie Non ferie
+520  2016-11-24        jeudi        53605.90      -4.678183     Ferie Non ferie
+1070 2018-05-28        lundi        51254.00      -4.497050     Ferie Non ferie
+706  2017-05-29        lundi        52483.00      -4.476239     Ferie Non ferie
+192  2016-01-01     vendredi        55908.53      -4.466173     Ferie     Ferie
+185  2015-12-25     vendredi        53976.46      -4.422553     Ferie Non ferie
+944  2018-01-22        lundi        51036.00      -4.405593 Non ferie     Ferie
+804  2017-09-04        lundi        57484.00      -4.358660     Ferie Non ferie
+1168 2018-09-03        lundi        55770.00      -4.200288     Ferie Non ferie
+559  2017-01-02        lundi        50186.00      -4.153846     Ferie     Ferie
+156  2015-11-26        jeudi        64747.49      -4.108011     Ferie Non ferie
+76   2015-09-07        lundi        58327.00      -4.102827     Ferie Non ferie
+342  2016-05-30        lundi        58582.46      -3.786657     Ferie Non ferie
+933  2018-01-11        jeudi        65681.00      -3.681473 Non ferie Non ferie
+1015 2018-04-03        mardi        65254.00      -3.467012 Non ferie Non ferie
+986  2018-03-05        lundi        56949.00      -3.460441 Non ferie Non ferie
+398  2016-07-25        lundi        78885.00       3.398620 Non ferie Non ferie
+896  2017-12-05        mardi        67915.84      -3.352993 Non ferie Non ferie
+32   2015-07-25       samedi        41370.00      -3.238763 Non ferie Non ferie
+972  2018-02-19        lundi        58947.00      -3.040385     Ferie Non ferie
+          neige est_interpole
+396  Sans neige         FALSE
+1026 Sans neige         FALSE
+884  Sans neige         FALSE
+1107 Sans neige         FALSE
+923  Sans neige         FALSE
+916  Sans neige         FALSE
+377  Sans neige         FALSE
+440  Sans neige         FALSE
+742  Sans neige         FALSE
+520  Sans neige         FALSE
+1070 Sans neige         FALSE
+706  Sans neige         FALSE
+192  Sans neige         FALSE
+185  Sans neige         FALSE
+944  Sans neige         FALSE
+804  Sans neige         FALSE
+1168 Sans neige         FALSE
+559  Sans neige         FALSE
+156  Sans neige         FALSE
+76   Sans neige         FALSE
+342  Sans neige         FALSE
+933  Sans neige         FALSE
+1015 Sans neige         FALSE
+986  Sans neige         FALSE
+398  Sans neige         FALSE
+896  Sans neige         FALSE
+32   Sans neige         FALSE
+972  Sans neige         FALSE
+
+|Résidu standardisé| moyen selon les jours fériés et la neige :
+      ferie abs(res_std_modele)
+1 Non ferie           0.5265506
+2     Ferie           2.9645604
+       neige abs(res_std_modele)
+1 Sans neige           0.5971594
+2 Avec neige           0.7332856

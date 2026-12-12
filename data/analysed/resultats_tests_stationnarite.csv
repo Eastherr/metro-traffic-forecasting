@@ -1,0 +1,5 @@
+"Serie","Stat_ADF","Seuil_ADF_5pct","Rejet_ADF","Stat_KPSS","Seuil_KPSS_5pct","Rejet_KPSS","Conclusion"
+"Série brute (avec tendance)",-4.232,-3.41,TRUE,0.2119,0.146,TRUE,"Contradictoire (rejet des deux)"
+"Série brute (avec constante)",-4.198,-2.86,TRUE,0.4255,0.463,FALSE,"Stationnaire (accord ADF et KPSS)"
+"Différence saisonnière (7 j)",-10.148,-2.86,TRUE,0.0064,0.463,FALSE,"Stationnaire (accord ADF et KPSS)"
+"Double différence (1 j + 7 j)",-14.156,-1.95,TRUE,0.0028,0.463,FALSE,"Stationnaire (accord ADF et KPSS)"
